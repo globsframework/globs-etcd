@@ -27,13 +27,22 @@ the order they declare, under a first segment that is the type's name.
 
 ```java
 public static class Data1 {
-    public static GlobType TYPE;
+    public static final GlobType TYPE;
 
-    @FieldNumber_(1) @PathIndex_(1) public static StringField shop;
-    @FieldNumber_(2) @PathIndex_(2) public static StringField workerName;
-    @FieldNumber_(3) @PathIndex_(3) public static IntegerField num;
-    @FieldNumber_(4)                public static StringField someData;
-    ...
+    public static final StringField shop;
+    public static final StringField workerName;
+    public static final IntegerField num;
+    public static final StringField someData;
+
+    static {
+        GlobTypeBuilder typeBuilder = GlobTypeBuilderFactory.create("Data1");
+        shop = typeBuilder.declareStringField("shop", FieldNumber.create(1), PathIndex.create(1));
+        workerName = typeBuilder.declareStringField("workerName", FieldNumber.create(2), PathIndex.create(2));
+        num = typeBuilder.declareIntegerField("num", FieldNumber.create(3), PathIndex.create(3));
+        someData = typeBuilder.declareStringField("someData", FieldNumber.create(4));
+        TYPE = typeBuilder.build();
+    }
+}
 ```
 
 gives the key `…/Data1/mg.free.fr/w1/1`. A listener can therefore watch a whole `GlobType` or any **prefix**
