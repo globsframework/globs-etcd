@@ -15,9 +15,7 @@ import org.globsframework.core.model.FieldValuesBuilder;
 import org.globsframework.core.model.Glob;
 import org.globsframework.core.model.MutableGlob;
 import org.globsframework.serialisation.model.FieldNumber;
-import org.globsframework.serialisation.model.FieldNumber_;
 import org.globsframework.shared.model.PathIndex;
-import org.globsframework.shared.model.PathIndex_;
 import org.junit.*;
 
 import java.time.Duration;
@@ -481,19 +479,12 @@ public class EtcDSharedDataAccessTest {
 
     public static class Data1 {
         public static GlobType TYPE;
-        @FieldNumber_(1)
-        @PathIndex_(1)
         public static StringField shop;
 
-        @FieldNumber_(2)
-        @PathIndex_(2)
         public static StringField workerName;
 
-        @FieldNumber_(3)
-        @PathIndex_(3)
         public static IntegerField num;
 
-        @FieldNumber_(4)
         public static StringField someData;
 
         static {
@@ -508,19 +499,12 @@ public class EtcDSharedDataAccessTest {
 
     public static class Data2 {
         public static GlobType TYPE;
-        @FieldNumber_(1)
-        @PathIndex_(1)
         public static StringField shop;
 
-        @FieldNumber_(2)
-        @PathIndex_(2)
         public static StringField workerName;
 
-        @FieldNumber_(3)
-        @PathIndex_(3)
         public static IntegerField num;
 
-        @FieldNumber_(4)
         public static StringField someData;
 
         static {
