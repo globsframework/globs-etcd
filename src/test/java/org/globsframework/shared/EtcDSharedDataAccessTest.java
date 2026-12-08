@@ -145,7 +145,8 @@ public class EtcDSharedDataAccessTest {
 
         etcDSharedDataAccess.register(data)
                 .get(1, TimeUnit.MINUTES);
-        etcDSharedDataAccess.delete(Data1.TYPE, data);
+        // awaited: the initial getUnder of getAndListenUnder below must not race this delete
+        etcDSharedDataAccess.delete(Data1.TYPE, data).get(1, TimeUnit.MINUTES);
 
         BlockingQueue<Glob> puts = new ArrayBlockingQueue<>(10);
         BlockingQueue<Glob> deletes = new ArrayBlockingQueue<>(10);

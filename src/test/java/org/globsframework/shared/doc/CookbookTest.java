@@ -6,14 +6,17 @@ import org.globsframework.core.metamodel.GlobTypeBuilderFactory;
 import org.globsframework.core.metamodel.fields.IntegerField;
 import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.model.FieldValues;
+import org.globsframework.core.model.FieldValuesBuilder;
 import org.globsframework.core.model.Glob;
 import org.globsframework.core.model.MutableGlob;
+import org.globsframework.shared.EtcDSharedDataAccess;
 import org.globsframework.shared.InMemorySharedDataAccess;
 import org.globsframework.shared.SharedDataAccess;
 import org.globsframework.shared.model.PathIndex;
 import org.globsframework.serialisation.model.FieldNumber;
 import org.junit.Test;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -77,14 +80,32 @@ public class CookbookTest {
 
     @Test
     public void keyIsBuiltFromPathIndexFields() {
-        // …/Data1/mg.free.fr/w1/1 : type name, then the PathIndex fields in order
+        // /Data1/mg.free.fr/w1/1/ : type name, then the PathIndex fields in order, terminated by a separator
         MutableGlob data = data();
-        StringBuilder sb = new StringBuilder("Data1");
+        StringBuilder sb = new StringBuilder("/" + Data1.TYPE.getName());
         for (org.globsframework.core.metamodel.fields.Field f : Data1.TYPE.getFields()) {
             if (f.hasAnnotation(PathIndex.KEY)) {
                 sb.append('/').append(data.getValue(f));
             }
         }
-        assertEquals("Data1/mg.free.fr/w1/1", sb.toString());
+        sb.append('/');
+        assertEquals("/Data1/mg.free.fr/w1/1/", sb.toString());
+        assertEquals(sb.toString(), EtcDSharedDataAccess.extractPath(null, data, Data1.TYPE, "/"));
+    }
+
+    @Test
+    public void getUnderStopsAtSegmentBoundary() throws Exception {
+        SharedDataAccess access = new InMemorySharedDataAccess();
+        access.register(Data1.TYPE.instantiate()
+                .set(Data1.SHOP, "billing").set(Data1.WORKER_NAME, "w1").set(Data1.NUM, 1)
+                .set(Data1.SOME_DATA, "b")).join();
+        access.register(Data1.TYPE.instantiate()
+                .set(Data1.SHOP, "billing-eu").set(Data1.WORKER_NAME, "w1").set(Data1.NUM, 1)
+                .set(Data1.SOME_DATA, "eu")).join();
+
+        List<Glob> under = access.getUnder(Data1.TYPE,
+                FieldValuesBuilder.init().set(Data1.SHOP, "billing").get()).get(1, TimeUnit.MINUTES);
+        assertEquals(1, under.size());
+        assertEquals("b", under.get(0).get(Data1.SOME_DATA));
     }
 }

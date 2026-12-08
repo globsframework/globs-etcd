@@ -21,8 +21,11 @@ shop       = builder.declareStringField("shop", FieldNumber.create(1), PathIndex
 workerName = builder.declareStringField("workerName", FieldNumber.create(2), PathIndex.create(2));
 num        = builder.declareIntegerField("num", FieldNumber.create(3), PathIndex.create(3));
 someData   = builder.declareStringField("someData", FieldNumber.create(4));
-// Data1 with shop=mg.free.fr, workerName=w1, num=1  →  key "…/Data1/mg.free.fr/w1/1"
+// Data1 with shop=mg.free.fr, workerName=w1, num=1  →  key "…/Data1/mg.free.fr/w1/1/"
 ```
+
+Every key ends with the separator (`/…/Data1/mg.free.fr/w1/1/`), so a prefix query always stops at a segment
+boundary: `getUnder(type, {shop: "billing"})` returns `…/Data1/billing/…` but not `…/Data1/billing-eu/…`.
 
 A listener can watch a whole `GlobType` or any **prefix** of the key, in that order — there is no way to
 listen on the last segment alone.
@@ -74,4 +77,6 @@ Glob back = access.getUnder(Data1.TYPE, FieldValues.EMPTY).join().get(0);   // e
 - `createBin` (TLV, globs-bin-serialisation) requires a `FieldNumber` on **every** field; `createJson` does
   not.
 - The test suite talks to a real etcd at `http://localhost:2379`; start one first, or use
-  `InMemorySharedDataAccess`.
+  `InMemorySharedDataAccess`. The pom pins `netty-bom` 4.2.16.Final: jetcd mixes grpc-netty 1.84 (netty 4.2)
+  with vertx-core 4.5 (netty 4.1), and the unaligned mix crashes at runtime with
+  `NoClassDefFoundError: io/netty/util/LeakPresenceDetector`.

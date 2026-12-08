@@ -126,6 +126,9 @@ public class EtcDSharedDataAccess implements SharedDataAccess {
                 countUnset++;
             }
         }
+        // Terminate the path with the separator so that prefix queries (getUnder, listenUnder,
+        // etcd isPrefix) stay on a segment boundary: "/Data1/billing/" must not match "/Data1/billing-eu/...".
+        builder.append(separator);
         return builder.toString();
     }
 

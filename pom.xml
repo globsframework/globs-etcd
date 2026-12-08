@@ -128,6 +128,21 @@
         </plugins>
     </build>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- jetcd pulls grpc-netty 1.84 (netty 4.2.x) and vertx-core 4.5 (netty 4.1.x):
+                 align everything on 4.2.16, otherwise netty-codec-http2 4.2 fails at runtime
+                 with NoClassDefFoundError: io/netty/util/LeakPresenceDetector -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>4.2.16.Final</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>io.etcd</groupId>
